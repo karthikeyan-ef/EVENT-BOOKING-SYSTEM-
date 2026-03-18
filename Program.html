@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Event Booking System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"/>
+<style>
+  /* ── CSS VARIABLES ── */
+  :root {
+    --bg:       #0b0f1a;
+    --surface:  #131929;
+    --surface2: #1a2236;
+    --border:   #243050;
+    --accent:   #f0a500;
+    --accent2:  #3a7bd5;
+    --text:     #e8ecf4;
+    --muted:    #7a8aaa;
+    --danger:   #e05555;
+    --success:  #3dba7e;
+    --radius:   14px;
+  }
+
+  /* ── RESET ── */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* ── TOP NAVIGATION ── */
+  .topnav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 32px; height: 62px; position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--accent); letter-spacing: 0.5px; }
+  .logo span { color: var(--text); }
+  .nav-links { display: flex; gap: 4px; }
+  .nav-links button {
+    background: none; border: none; color: var(--muted);
+    font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 500;
+    padding: 7px 14px; border-radius: 8px; cursor: pointer; transition: all 0.2s;
+  }
+  .nav-links button:hover { color: var(--text); background: var(--surface2); }
+  .nav-links button.active { color: var(--accent); background: rgba(240,165,0,0.12); }
+
+  /* ── PAGE SYSTEM ── */
+  .page { display: none; padding: 36px 40px; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ── TYPOGRAPHY ── */
+  .page-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--text); margin-bottom: 4px; }
+  .page-sub   { color: var(--muted); font-size: 0.92rem; margin-bottom: 32px; }
+
+  /* ── CARDS ── */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+  .card-title { font-weight: 600; font-size: 1rem; margin-bottom: 16px; color: var(--text); }
+
+  /* ── GRID HELPERS ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+  /* ── STAT CARDS ── */
+  .stat-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px 20px;
+    display: flex; flex-direction: column; gap: 8px;
+    position: relative; overflow: hidden;
+  }
+  .stat-card::before {
+    content: ''; position: absolute; top: 0; left: 0;
+    width: 4px; height: 100%; border-radius: 4px 0 0 4px;
+  }
+  .stat-card.gold::before  { background: var(--accent); }
+  .stat-card.blue::before  { background: var(--accent2); }
+  .stat-card.green::before { background: var(--success); }
+  .stat-card.red::before   { background: var(--danger); }
+  .stat-num   { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700; }
+  .stat-label { color: var(--muted); font-size: 0.82rem; }
+
+  /* ── FORMS ── */
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .form-group label {
+    font-size: 0.82rem; font-weight: 500; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.6px;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text);
+    font-family: 'DM Sans', sans-serif; font-size: 0.92rem;
+    padding: 11px 14px; outline: none; transition: border-color 0.2s;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: var(--accent); }
+  .form-group select option { background: var(--surface2); }
+
+  /* ── BUTTONS ── */
+  .btn {
+    padding: 10px 22px; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    font-weight: 600; cursor: pointer; border: none; transition: all 0.2s;
+  }
+  .btn-primary   { background: var(--accent); color: #111; }
+  .btn-primary:hover { background: #ffb820; transform: translateY(-1px); }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-danger  { background: rgba(224,85,85,0.15); color: var(--danger); border: 1px solid rgba(224,85,85,0.3); }
+  .btn-danger:hover  { background: rgba(224,85,85,0.25); }
+  .btn-success { background: rgba(61,186,126,0.15); color: var(--success); border: 1px solid rgba(61,186,126,0.3); }
+
+  /* ── TABLE ── */
+  .tbl { width: 100%; border-collapse: collapse; }
+  .tbl th {
+    text-align: left; font-size: 0.75rem; font-weight: 600;
+    color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px;
+    padding: 10px 14px; border-bottom: 1px solid var(--border);
+  }
+  .tbl td { padding: 13px 14px; border-bottom: 1px solid rgba(36,48,80,0.5); font-size: 0.88rem; vertical-align: middle; }
+  .tbl tr:hover td { background: rgba(255,255,255,0.02); }
+  .tbl tr:last-child td { border-bottom: none; }
+
+  /* ── BADGES ── */
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.74rem; font-weight: 600; }
+  .badge-seminar    { background: rgba(58,123,213,0.2);  color: #7aadee; }
+  .badge-workshop   { background: rgba(240,165,0,0.2);   color: var(--accent); }
+  .badge-cultural   { background: rgba(186,61,186,0.2);  color: #d47aee; }
+  .badge-sports     { background: rgba(61,186,126,0.2);  color: var(--success); }
+  .badge-conference { background: rgba(224,85,85,0.2);   color: #ee7a7a; }
+  .badge-confirmed  { background: rgba(61,186,126,0.2);  color: var(--success); }
+  .badge-pending    { background: rgba(240,165,0,0.2);   color: var(--accent); }
+  .badge-open       { background: rgba(61,186,126,0.15); color: var(--success); }
+  .badge-full       { background: rgba(224,85,85,0.15);  color: var(--danger); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-wrap { background: var(--surface2); border-radius: 10px; height: 7px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 10px; background: linear-gradient(90deg, var(--accent2), var(--accent)); transition: width 0.5s; }
+
+  /* ── SEARCH BAR ── */
+  .search-bar {
+    display: flex; gap: 12px; align-items: center;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px 18px; margin-bottom: 24px;
+  }
+  .search-bar input {
+    background: none; border: none; outline: none;
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.95rem; flex: 1;
+  }
+  .search-bar input::placeholder { color: var(--muted); }
+  .search-icon { color: var(--muted); font-size: 1.1rem; }
+
+  /* ── SECTION HEADER ── */
+  .sec-hd { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+
+  /* ── EVENT CARD ── */
+  .event-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 20px;
+    display: flex; flex-direction: column; gap: 12px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .event-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .event-card-title { font-weight: 600; font-size: 1rem; }
+  .event-meta { display: flex; flex-direction: column; gap: 5px; }
+  .event-meta span   { font-size: 0.82rem; color: var(--muted); }
+  .event-meta span b { color: var(--text); }
+
+  /* ── CATEGORY TILE ── */
+  .cat-tile {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 22px; text-align: center; cursor: pointer; transition: all 0.2s;
+  }
+  .cat-tile:hover { border-color: var(--accent); }
+  .cat-icon  { font-size: 2rem; margin-bottom: 10px; }
+  .cat-name  { font-weight: 600; font-size: 0.95rem; }
+  .cat-count { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+  /* ── AVATAR ── */
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.88rem; flex-shrink: 0;
+  }
+
+  /* ── HERO SECTION ── */
+  .hero {
+    background: linear-gradient(135deg, #0d1525 0%, #162040 60%, #0f1c38 100%);
+    border: 1px solid var(--border); border-radius: 20px;
+    padding: 52px 48px; margin-bottom: 32px;
+    position: relative; overflow: hidden;
+  }
+  .hero::after {
+    content: ''; position: absolute; right: -80px; top: -80px;
+    width: 320px; height: 320px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(240,165,0,0.12) 0%, transparent 70%);
+  }
+  .hero-title { font-family: 'Playfair Display', serif; font-size: 2.6rem; line-height: 1.2; margin-bottom: 12px; }
+  .hero-title span { color: var(--accent); }
+  .hero-sub  { color: var(--muted); font-size: 1rem; margin-bottom: 28px; max-width: 480px; }
+  .hero-btns { display: flex; gap: 12px; }
+
+  /* ── ROLE CARDS ── */
+  .role-card {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 28px 24px;
+    cursor: pointer; transition: all 0.2s; text-align: center;
+  }
+  .role-card:hover { border-color: var(--accent); background: rgba(240,165,0,0.06); }
+  .role-icon { font-size: 2.4rem; margin-bottom: 14px; }
+  .role-name { font-weight: 600; font-size: 1.05rem; margin-bottom: 6px; }
+  .role-desc { font-size: 0.82rem; color: var(--muted); }
+
+  /* ── TIMELINE ── */
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl-item { display: flex; gap: 16px; padding-bottom: 20px; position: relative; }
+  .tl-item:not(:last-child)::before {
+    content: ''; position: absolute; left: 15px; top: 32px; bottom: 0;
+    width: 1px; background: var(--border);
+  }
+  .tl-dot {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--surface2); border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; flex-shrink: 0;
+  }
+  .tl-content { flex: 1; }
+  .tl-title { font-weight: 600; font-size: 0.9rem; }
+  .tl-time  { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+  /* ── DIVIDER ── */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 24px 0; }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+    z-index: 1000; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; padding: 32px; width: 420px; max-width: 90vw;
+    animation: fadeIn 0.2s ease;
+  }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 1.4rem; margin-bottom: 8px; }
+  .modal-sub   { color: var(--muted); font-size: 0.88rem; margin-bottom: 24px; }
+  .modal-btns  { display: flex; gap: 12px; justify-content: flex-end; }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 30px; right: 30px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 20px; font-size: 0.9rem;
+    display: none; z-index: 2000; align-items: center; gap: 10px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4); animation: fadeIn 0.3s ease;
+  }
+  #toast.show { display: flex; }
+  #toast .ti  { font-size: 1.1rem; }
+
+  /* ── MISC ── */
+  .tag {
+    display: inline-block; padding: 2px 8px; border-radius: 6px;
+    font-size: 0.75rem; font-weight: 500;
+    background: var(--surface2); border: 1px solid var(--border); color: var(--muted); margin-right: 4px;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .page { padding: 20px 16px; }
+    .grid-3, .grid-4 { grid-template-columns: 1fr 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .hero-title { font-size: 1.8rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════ TOP NAVIGATION ═══════════════════════ -->
+<nav class="topnav">
+  <div class="logo">Event<span>Booking</span></div>
+  <div class="nav-links">
+    <button onclick="showPage('home')"      class="active" id="nav-home">🏠 Home</button>
+    <button onclick="showPage('admin')"               id="nav-admin">⚙️ Admin</button>
+    <button onclick="showPage('category')"         id="nav-category">🗂️ Categories</button>
+    <button onclick="showPage('organizer')"       id="nav-organizer">👤 Organizers</button>
+    <button onclick="showPage('events')"             id="nav-events">📅 Events</button>
+    <button onclick="showPage('search')"             id="nav-search">🔍 Search</button>
+    <button onclick="showPage('orgview')"           id="nav-orgview">📊 Org. View</button>
+  </div>
+</nav>
+
+<!-- ═══════════════════════ TOAST NOTIFICATION ═══════════════════════ -->
+<div id="toast">
+  <span class="ti">✅</span>
+  <span id="toast-msg">Action completed!</span>
+</div>
+
+<!-- ═══════════════════════════ HOME PAGE ═══════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <!-- Hero Banner -->
+  <div class="hero">
+    <div class="hero-title">Welcome to the<br/><span>Event Booking System</span></div>
+    <div class="hero-sub">Manage seminars, workshops, cultural programs, sports events, and conferences — all in one place.</div>
+    <div class="hero-btns">
+      <button class="btn btn-primary"   onclick="showPage('admin')">Admin Portal →</button>
+      <button class="btn btn-secondary" onclick="showPage('search')">Browse Events</button>
+    </div>
+  </div>
+
+  <!-- Stats Row -->
+  <div class="grid-4" style="margin-bottom:28px">
+    <div class="stat-card gold"><div class="stat-num">24</div><div class="stat-label">Total Events</div></div>
+    <div class="stat-card blue"><div class="stat-num">8</div><div class="stat-label">Active Venues</div></div>
+    <div class="stat-card green"><div class="stat-num">312</div><div class="stat-label">Registered Attendees</div></div>
+    <div class="stat-card red"><div class="stat-num">3</div><div class="stat-label">Fully Booked</div></div>
+  </div>
+
+  <!-- Role Login Cards -->
+  <div class="grid-3" style="margin-bottom:32px">
+    <div class="role-card" onclick="showPage('admin')">
+      <div class="role-icon">🛡️</div>
+      <div class="role-name">Admin Login</div>
+      <div class="role-desc">Manage all events, venues, organizers, and bookings</div>
+    </div>
+    <div class="role-card" onclick="showPage('orgview')">
+      <div class="role-icon">🎯</div>
+      <div class="role-name">Organizer Login</div>
+      <div class="role-desc">View and manage your assigned events and attendees</div>
+    </div>
+    <div class="role-card" onclick="showPage('search')">
+      <div class="role-icon">🎟️</div>
+      <div class="role-name">Attendee Login</div>
+      <div class="role-desc">Browse events and register for upcoming activities</div>
+    </div>
+  </div>
+
+  <!-- Upcoming Events + Category Overview -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">📌 Upcoming Events</div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot">🎤</div>
+          <div class="tl-content">
+            <div class="tl-title">AI &amp; Future Technologies Seminar</div>
+            <div class="tl-time">20 Mar 2026 · 10:00 AM · Seminar Hall A</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot">🔧</div>
+          <div class="tl-content">
+            <div class="tl-title">Web Development Workshop</div>
+            <div class="tl-time">22 Mar 2026 · 9:00 AM · Lab 3</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot">🎭</div>
+          <div class="tl-content">
+            <div class="tl-title">Annual Cultural Fest – Kalaimahal</div>
+            <div class="tl-time">25 Mar 2026 · 5:00 PM · Main Auditorium</div>
+          </div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot">🏆</div>
+          <div class="tl-content">
+            <div class="tl-title">Inter-College Cricket Tournament</div>
+            <div class="tl-time">28 Mar 2026 · 8:00 AM · Sports Ground</div>
+          </div>
+        </div>
+        <div class="tl-item" style="padding-bottom:0">
+          <div class="tl-dot">📋</div>
+          <div class="tl-content">
+            <div class="tl-title">Research Paper Conference 2026</div>
+            <div class="tl-time">02 Apr 2026 · 11:00 AM · Conference Room</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📊 Event Categories Overview</div>
+      <div style="display:flex;flex-direction:column;gap:16px;margin-top:8px">
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <span style="font-size:0.85rem">Seminar</span>
+            <span style="font-size:0.85rem;color:var(--muted)">7 events</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-fill" style="width:70%;background:#3a7bd5"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <span style="font-size:0.85rem">Workshop</span>
+            <span style="font-size:0.85rem;color:var(--muted)">5 events</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-fill" style="width:50%;background:var(--accent)"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <span style="font-size:0.85rem">Cultural</span>
+            <span style="font-size:0.85rem;color:var(--muted)">4 events</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-fill" style="width:40%;background:#b44de0"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <span style="font-size:0.85rem">Sports</span>
+            <span style="font-size:0.85rem;color:var(--muted)">5 events</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-fill" style="width:50%;background:var(--success)"></div></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+            <span style="font-size:0.85rem">Conference</span>
+            <span style="font-size:0.85rem;color:var(--muted)">3 events</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-fill" style="width:30%;background:var(--danger)"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ ADMIN DASHBOARD ═══════════════════════ -->
+<div class="page" id="page-admin">
+  <div class="page-title">Admin Dashboard</div>
+  <div class="page-sub">Full control over the Event Booking System</div>
+
+  <div class="grid-4" style="margin-bottom:28px">
+    <div class="stat-card gold"><div class="stat-num">24</div><div class="stat-label">Total Events</div></div>
+    <div class="stat-card blue"><div class="stat-num">8</div><div class="stat-label">Venues</div></div>
+    <div class="stat-card green"><div class="stat-num">11</div><div class="stat-label">Organizers</div></div>
+    <div class="stat-card red"><div class="stat-num">312</div><div class="stat-label">Bookings</div></div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:24px">
+    <div class="card">
+      <div class="card-title">🚀 Quick Actions</div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <button class="btn btn-primary"   onclick="showPage('events')">+ Create Event</button>
+        <button class="btn btn-secondary" onclick="showPage('organizer')">+ Add Organizer</button>
+        <button class="btn btn-secondary" onclick="showPage('category')">+ Add Category</button>
+        <button class="btn btn-secondary" onclick="showPage('search')">View All Events</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">⚠️ Conflict Alerts</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:rgba(224,85,85,0.08);border:1px solid rgba(224,85,85,0.2);border-radius:10px">
+          <span>🔴</span>
+          <div>
+            <div style="font-size:0.88rem;font-weight:600">Venue Conflict Detected</div>
+            <div style="font-size:0.78rem;color:var(--muted)">Seminar Hall A – 20 Mar, 10:00 AM – 2 events overlap</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:rgba(240,165,0,0.08);border:1px solid rgba(240,165,0,0.2);border-radius:10px">
+          <span>🟡</span>
+          <div>
+            <div style="font-size:0.88rem;font-weight:600">Capacity Near Full</div>
+            <div style="font-size:0.78rem;color:var(--muted)">Web Dev Workshop – 48/50 seats filled</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;background:rgba(61,186,126,0.08);border:1px solid rgba(61,186,126,0.2);border-radius:10px">
+          <span>🟢</span>
+          <div>
+            <div style="font-size:0.88rem;font-weight:600">All Other Events Normal</div>
+            <div style="font-size:0.78rem;color:var(--muted)">No conflicts in 22 other events</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-hd">
+      <div class="card-title" style="margin-bottom:0">📋 Recent Bookings</div>
+      <button class="btn btn-secondary" style="font-size:0.8rem;padding:7px 14px">View All</button>
+    </div>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Booking ID</th><th>Attendee</th><th>Event</th><th>Date</th><th>Status</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td style="color:var(--accent);font-weight:600">EVT-1001</td>
+          <td>Aishwarya M</td>
+          <td>AI &amp; Future Technologies Seminar</td>
+          <td>17 Mar 2026</td>
+          <td><span class="badge badge-confirmed">Confirmed</span></td>
+          <td><button class="btn btn-danger" style="font-size:0.75rem;padding:4px 10px" onclick="showToast('Booking cancelled')">Cancel</button></td>
+        </tr>
+        <tr>
+          <td style="color:var(--accent);font-weight:600">EVT-1002</td>
+          <td>Bharathi K</td>
+          <td>Web Development Workshop</td>
+          <td>17 Mar 2026</td>
+          <td><span class="badge badge-confirmed">Confirmed</span></td>
+          <td><button class="btn btn-danger" style="font-size:0.75rem;padding:4px 10px" onclick="showToast('Booking cancelled')">Cancel</button></td>
+        </tr>
+        <tr>
+          <td style="color:var(--accent);font-weight:600">EVT-1003</td>
+          <td>Keerthana P</td>
+          <td>Annual Cultural Fest</td>
+          <td>16 Mar 2026</td>
+          <td><span class="badge badge-pending">Pending</span></td>
+          <td><button class="btn btn-success" style="font-size:0.75rem;padding:4px 10px" onclick="showToast('Booking confirmed!')">Confirm</button></td>
+        </tr>
+        <tr>
+          <td style="color:var(--accent);font-weight:600">EVT-1004</td>
+          <td>Priyanka S</td>
+          <td>Research Paper Conference 2026</td>
+          <td>15 Mar 2026</td>
+          <td><span class="badge badge-confirmed">Confirmed</span></td>
+          <td><button class="btn btn-danger" style="font-size:0.75rem;padding:4px 10px" onclick="showToast('Booking cancelled')">Cancel</button></td>
+        </tr>
+        <tr>
+          <td style="color:var(--accent);font-weight:600">EVT-1005</td>
+          <td>Ravi Kumar</td>
+          <td>Inter-College Cricket Tournament</td>
+          <td>15 Mar 2026</td>
+          <td><span class="badge badge-pending">Pending</span></td>
+          <td><button class="btn btn-success" style="font-size:0.75rem;padding:4px 10px" onclick="showToast('Booking confirmed!')">Confirm</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════ CATEGORY MANAGEMENT ═══════════════════════ -->
+<div class="page" id="page-category">
+  <div class="page-title">Event Category Management</div>
+  <div class="page-sub">Manage event categories for organising and filtering event listings</div>
+
+  <div class="grid-2" style="margin-bottom:28px">
+    <!-- Add Category Form -->
+    <div class="card">
+      <div class="card-title">➕ Add New Category</div>
+      <div class="form-group">
+        <label>Category Name</label>
+        <input type="text" placeholder="e.g. SEMINAR" id="cat-name"/>
+      </div>
+      <div class="form-group">
+        <label>Icon / Emoji</label>
+        <input type="text" placeholder="e.g. 🎤" id="cat-icon"/>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea rows="3" placeholder="Brief description of this category..." id="cat-desc"></textarea>
+      </div>
+      <button class="btn btn-primary" onclick="addCategory()">Add Category</button>
+    </div>
+
+    <!-- Category Tiles -->
+    <div>
+      <div class="grid-2" id="cat-grid">
+        <div class="cat-tile">
+          <div class="cat-icon">🎤</div>
+          <div class="cat-name">SEMINAR</div>
+          <div class="cat-count">7 events</div>
+        </div>
+        <div class="cat-tile">
+          <div class="cat-icon">🔧</div>
+          <div class="cat-name">WORKSHOP</div>
+          <div class="cat-count">5 events</div>
+        </div>
+        <div class="cat-tile">
+          <div class="cat-icon">🎭</div>
+          <div class="cat-name">CULTURAL</div>
+          <div class="cat-count">4 events</div>
+        </div>
+        <div class="cat-tile">
+          <div class="cat-icon">🏆</div>
+          <div class="cat-name">SPORTS</div>
+          <div class="cat-count">5 events</div>
+        </div>
+        <div class="cat-tile">
+          <div class="cat-icon">📋</div>
+          <div class="cat-name">CONFERENCE</div>
+          <div class="cat-count">3 events</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- All Categories Table -->
+  <div class="card">
+    <div class="card-title">📋 All Categories</div>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Icon</th><th>Category Name</th><th>Total Events</th>
+          <th>Active Events</th><th>Description</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="cat-tbody">
+        <tr>
+          <td>🎤</td><td><strong>SEMINAR</strong></td><td>7</td><td>3</td>
+          <td>Academic talks and expert-led discussions</td>
+          <td><button class="btn btn-danger" style="font-size:0.78rem;padding:4px 10px" onclick="this.closest('tr').remove();showToast('Category deleted')">Delete</button></td>
+        </tr>
+        <tr>
+          <td>🔧</td><td><strong>WORKSHOP</strong></td><td>5</td><td>2</td>
+          <td>Hands-on practical training sessions</td>
+          <td><button class="btn btn-danger" style="font-size:0.78rem;padding:4px 10px" onclick="this.closest('tr').remove();showToast('Category deleted')">Delete</button></td>
+        </tr>
+        <tr>
+          <td>🎭</td><td><strong>CULTURAL</strong></td><td>4</td><td>2</td>
+          <td>Arts, dance, drama &amp; cultural celebrations</td>
+          <td><button class="btn btn-danger" style="font-size:0.78rem;padding:4px 10px" onclick="this.closest('tr').remove();showToast('Category deleted')">Delete</button></td>
+        </tr>
+        <tr>
+          <td>🏆</td><td><strong>SPORTS</strong></td><td>5</td><td>3</td>
+          <td>Athletic competitions and tournaments</td>
+          <td><button class="btn btn-danger" style="font-size:0.78rem;padding:4px 10px" onclick="this.closest('tr').remove();showToast('Category deleted')">Delete</button></td>
+        </tr>
+        <tr>
+          <td>📋</td><td><strong>CONFERENCE</strong></td><td>3</td><td>1</td>
+          <td>Research paper presentations &amp; conferences</td>
+          <td><button class="btn btn-danger" style="font-size:0.78rem;padding:4px 10px" onclick="this.closest('tr').remove();showToast('Category deleted')">Delete</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════ ORGANIZER MANAGEMENT ═══════════════════════ -->
+<div class="page" id="page-organizer">
+  <div class="page-title">Organizer Management</div>
+  <div class="page-sub">Add and manage event organizers and faculty coordinators</div>
+
+  <div class="grid-2" style="margin-bottom:28px">
+    <!-- Add Organizer Form -->
+    <div class="card">
+      <div class="card-title">➕ Add New Organizer</div>
+      <div class="form-row">
+        <div class="form-group" style="margin:0">
+          <label>Full Name</label>
+          <input type="text" placeholder="e.g. Dr. G. Karthikeyan" id="org-name"/>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label>Employee ID</label>
+          <input type="text" placeholder="e.g. EMP-001" id="org-id"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" placeholder="organizer@college.edu" id="org-email"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="margin:0">
+          <label>Department</label>
+          <select id="org-dept">
+            <option value="">Select Department</option>
+            <option>Computer Science</option>
+            <option>Mathematics</option>
+            <option>Physics</option>
+            <option>Chemistry</option>
+            <option>Tamil</option>
+            <option>English</option>
+            <option>Physical Education</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label>Designation</label>
+          <select id="org-desig">
+            <option>Assistant Professor</option>
+            <option>Associate Professor</option>
+            <option>Professor &amp; HOD</option>
+            <option>Lecturer</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" placeholder="+91 99999 00000" id="org-phone"/>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="addOrganizer()">Register Organizer</button>
+    </div>
+
+    <!-- Department Summary -->
+    <div class="card">
+      <div class="card-title">📊 Department Summary</div>
+      <table class="tbl">
+        <thead><tr><th>Department</th><th>Organizers</th><th>Events Managed</th></tr></thead>
+        <tbody>
+          <tr><td>Computer Science</td><td>3</td><td>9</td></tr>
+          <tr><td>Mathematics</td><td>2</td><td>4</td></tr>
+          <tr><td>Physics</td><td>1</td><td>3</td></tr>
+          <tr><td>Physical Education</td><td>2</td><td>5</td></tr>
+          <tr><td>Tamil</td><td>1</td><td>2</td></tr>
+          <tr><td>English</td><td>2</td><td>1</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Organizers Table -->
+  <div class="card">
+    <div class="sec-hd">
+      <div class="card-title" style="margin-bottom:0">👤 All Organizers</div>
+    </div>
+    <table class="tbl">
+      <thead>
+        <tr><th>Organizer</th><th>Department</th><th>Designation</th><th>Email</th><th>Events</th><th>Action</th></tr>
+      </thead>
+      <tbody id="org-tbody">
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="avatar" style="background:rgba(58,123,213,0.2);color:#7aadee">GK</div>
+              <div>
+                <div style="font-weight:600;font-size:0.88rem">Dr. G. Karthikeyan</div>
+                <div style="font-size:0.76rem;color:var(--muted)">EMP-001</div>
+              </div>
+            </div>
+          </td>
+          <td>Computer Science</td><td>Prof. &amp; HOD</td>
+          <td>karthik@college.edu</td><td>6</td>
+          <td><button class="btn btn-secondary" style="font-size:0.75rem;padding:4px 10px" onclick="showToast('Viewing organizer details')">View</button></td>
+        </tr>
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="avatar" style="background:rgba(240,165,0,0.2);color:var(--accent)">RS</div>
+              <div>
+                <div style="font-weight:600;font-size:0.88rem">Mr. R. Suresh</div>
+                <div style="font-size:0.76rem;color:var(--muted)">EMP-002</div>
+              </div>
+            </div>
+          </td>
+          <td>Computer Science</td><td>Assistant Prof.</td>
+          <td>suresh@college.edu</td><td>3</td>
+          <td><button class="btn btn-secondary" style="font-size:0.75rem;padding:4px 10px" onclick="showToast('Viewing organizer details')">View</button></td>
+        </tr>
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="avatar" style="background:rgba(61,186,126,0.2);color:var(--success)">MP</div>
+              <div>
+                <div style="font-weight:600;font-size:0.88rem">Ms. M. Priya</div>
+                <div style="font-size:0.76rem;color:var(--muted)">EMP-003</div>
+              </div>
+            </div>
+          </td>
+          <td>Mathematics</td><td>Lecturer</td>
+          <td>mpriya@college.edu</td><td>4</td>
+          <td><button class="btn btn-secondary" style="font-size:0.75rem;padding:4px 10px" onclick="showToast('Viewing organizer details')">View</button></td>
+        </tr>
+        <tr>
+          <td>
+            <div style="display:flex;align-items:center;gap:10px">
+              <div class="avatar" style="background:rgba(186,61,186,0.2);color:#d47aee">AV</div>
+              <div>
+                <div style="font-weight:600;font-size:0.88rem">Dr. A. Vijayalakshmi</div>
+                <div style="font-size:0.76rem;color:var(--muted)">EMP-004</div>
+              </div>
+            </div>
+          </td>
+          <td>Physics</td><td>Associate Prof.</td>
+          <td>avijaya@college.edu</td><td>3</td>
+          <td><button class="btn btn-secondary" style="font-size:0.75rem;padding:4px 10px" onclick="showToast('Viewing organizer details')">View</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════ EVENT CREATION PAGE ═══════════════════════ -->
+<div class="page" id="page-events">
+  <div class="page-title">Event Creation</div>
+  <div class="page-sub">Create and manage events with scheduling, venue, and capacity details</div>
+
+  <div class="grid-2" style="margin-bottom:28px">
+    <!-- Create Event Form -->
+    <div class="card">
+      <div class="card-title">➕ Create New Event</div>
+      <div class="form-group">
+        <label>Event Title</label>
+        <input type="text" placeholder="e.g. AI &amp; Future Technologies Seminar" id="ev-title"/>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="margin:0">
+          <label>Category</label>
+          <select id="ev-cat">
+            <option value="">Select Category</option>
+            <option>SEMINAR</option>
+            <option>WORKSHOP</option>
+            <option>CULTURAL</option>
+            <option>SPORTS</option>
+            <option>CONFERENCE</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label>Venue</label>
+          <select id="ev-venue">
+            <option value="">Select Venue</option>
+            <option>Seminar Hall A</option>
+            <option>Seminar Hall B</option>
+            <option>Main Auditorium</option>
+            <option>Lab 3</option>
+            <option>Sports Ground</option>
+            <option>Conference Room</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="margin:0"><label>Event Date</label><input type="date" id="ev-date"/></div>
+        <div class="form-group" style="margin:0"><label>Event Time</label><input type="time" id="ev-time"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="margin:0">
+          <label>Organizer</label>
+          <select id="ev-org">
+            <option value="">Select Organizer</option>
+            <option>Dr. G. Karthikeyan</option>
+            <option>Mr. R. Suresh</option>
+            <option>Ms. M. Priya</option>
+            <option>Dr. A. Vijayalakshmi</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0">
+          <label>Max Capacity</label>
+          <input type="number" placeholder="e.g. 100" id="ev-cap"/>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%;margin-top:4px" onclick="createEvent()">Create Event</button>
+    </div>
+
+    <!-- March 2026 Calendar -->
+    <div class="card">
+      <div class="card-title">📅 Event Schedule — March 2026</div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-bottom:10px">
+        <div style="font-size:0.72rem;color:var(--muted);padding:4px">SUN</div>
+        <div style="font-size:0.72rem;color:var(--muted);padding:4px">MON</div>
+        <div style="font-size:0.72rem;color:var(--muted);padding:4px">TUE</div>
+        <div style="font-size:0.72rem;color:var(--muted);padding:4px">WED</div>
+        <div style="font-size:0.72rem;color:var(--muted);padding:4px">THU</div>
+        <div style="font-size:0.72rem;color:var(--muted);padding:4px">FRI</div>
+        <div style="font-size:0.72rem;color:var(--muted);padding:4px">SAT</div>
+      </div>
+      <div id="cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center"></div>
+    </div>
+  </div>
+
+  <!-- All Events Table -->
+  <div class="card">
+    <div class="sec-hd">
+      <div class="card-title" style="margin-bottom:0">📋 All Events</div>
+    </div>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Event ID</th><th>Title</th><th>Category</th><th>Venue</th>
+          <th>Date &amp; Time</th><th>Capacity</th><th>Status</th><th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="events-tbody">
+        <tr>
+          <td style="color:var(--accent);font-weight:600">EV-001</td>
+          <td>AI &amp; Future Technologies Seminar</td>
+          <td><span class="badge badge-seminar">SEMINAR</span></td>
+          <td>Seminar Hall A</td><td>20 Mar · 10:00 AM</td>
+          <td>
+            <div style="font-size:0.82rem;margin-bottom:4px">65/100</div>
+            <div class="progress-wrap"><div class="progress-fill" style="width:65%"></div></div>
+          </td>
+          <td><span class="badge badge-open">OPEN</span></td>
+          <td><button class="btn btn-secondary" style="font-size:0.75rem;padding:4px 10px" onclick="showPage('search')">Register</button></td>
+        </tr>
+        <tr>
+          <td style="color:var(--accent);font-weight:600">EV-002</td>
+          <td>Web Development Workshop</td>
+          <td><span class="badge badge-workshop">WORKSHOP</span></td>
+          <td>Lab 3</td><td>22 Mar · 9:00 AM</td>
+          <td>
+            <div style="font-size:0.82rem;margin-bottom:4px">48/50</div>
+            <div class="progress-wrap"><div class="progress-fill" style="width:96%;background:var(--danger)"></div></div>
+          </td>
+          <td><span class="badge badge-open">OPEN</span></td>
+          <td><button class="btn btn-secondary" style="font-size:0.75rem;padding:4px 10px" onclick="showPage('search')">Register</button></td>
+        </tr>
+        <tr>
+          <td style="color:var(--accent);font-weight:600">EV-003</td>
+          <td>Annual Cultural Fest – Kalaimahal</td>
+          <td><span class="badge badge-cultural">CULTURAL</span></td>
+          <td>Main Auditorium</td><td>25 Mar · 5:00 PM</td>
+          <td>
+            <div style="font-size:0.82rem;margin-bottom:4px">200/200</div>
+            <div class="progress-wrap"><div class="progress-fill" style="width:100%;background:var(--danger)"></div></div>
+          </td>
+          <td><span class="badge badge-full">FULL</span></td>
+          <td><button class="btn btn-danger" style="font-size:0.75rem;padding:4px 10px" disabled>Closed</button></td>
+        </tr>
+        <tr>
+          <td style="color:var(--accent);font-weight:600">EV-004</td>
+          <td>Inter-College Cricket Tournament</td>
+          <td><span class="badge badge-sports">SPORTS</span></td>
+          <td>Sports Ground</td><td>28 Mar · 8:00 AM</td>
+          <td>
+            <div style="font-size:0.82rem;margin-bottom:4px">40/80</div>
+            <div class="progress-wrap"><div class="progress-fill" style="width:50%;background:var(--success)"></div></div>
+          </td>
+          <td><span class="badge badge-open">OPEN</span></td>
+          <td><button class="btn btn-secondary" style="font-size:0.75rem;padding:4px 10px" onclick="showPage('search')">Register</button></td>
+        </tr>
+        <tr>
+          <td style="color:var(--accent);font-weight:600">EV-005</td>
+          <td>Research Paper Conference 2026</td>
+          <td><span class="badge badge-conference">CONFERENCE</span></td>
+          <td>Conference Room</td><td>02 Apr · 11:00 AM</td>
+          <td>
+            <div style="font-size:0.82rem;margin-bottom:4px">22/60</div>
+            <div class="progress-wrap"><div class="progress-fill" style="width:37%;background:var(--accent2)"></div></div>
+          </td>
+          <td><span class="badge badge-open">OPEN</span></td>
+          <td><button class="btn btn-secondary" style="font-size:0.75rem;padding:4px 10px" onclick="showPage('search')">Register</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════ SEARCH & REGISTRATION ═══════════════════════ -->
+<div class="page" id="page-search">
+  <div class="page-title">Event Search &amp; Registration</div>
+  <div class="page-sub">Find and register for events by category, date, or organizer</div>
+
+  <!-- Search Bar -->
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text"
+           placeholder="Search events by title, category, date, or organizer..."
+           id="search-input"
+           oninput="filterEvents()"/>
+  </div>
+
+  <!-- Filter Buttons -->
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px" id="filter-btns">
+    <button class="btn btn-primary"   style="font-size:0.82rem" onclick="setFilter('ALL')">All</button>
+    <button class="btn btn-secondary" style="font-size:0.82rem" onclick="setFilter('SEMINAR')">🎤 Seminar</button>
+    <button class="btn btn-secondary" style="font-size:0.82rem" onclick="setFilter('WORKSHOP')">🔧 Workshop</button>
+    <button class="btn btn-secondary" style="font-size:0.82rem" onclick="setFilter('CULTURAL')">🎭 Cultural</button>
+    <button class="btn btn-secondary" style="font-size:0.82rem" onclick="setFilter('SPORTS')">🏆 Sports</button>
+    <button class="btn btn-secondary" style="font-size:0.82rem" onclick="setFilter('CONFERENCE')">📋 Conference</button>
+  </div>
+
+  <!-- Event Cards Grid -->
+  <div class="grid-3" id="event-cards"></div>
+
+  <!-- Booking Modal -->
+  <div class="modal-overlay" id="booking-modal">
+    <div class="modal">
+      <div class="modal-title">Register for Event</div>
+      <div class="modal-sub" id="modal-event-name">AI &amp; Future Technologies Seminar</div>
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" placeholder="Your full name" id="book-name"/>
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" placeholder="your@email.com" id="book-email"/>
+      </div>
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="tel" placeholder="+91 XXXXX XXXXX" id="book-phone"/>
+      </div>
+      <div class="modal-btns">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary"   onclick="confirmBooking()">Confirm Registration</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-overlay" id="confirm-modal">
+    <div class="modal" style="text-align:center">
+      <div style="font-size:3rem;margin-bottom:16px">✅</div>
+      <div class="modal-title">Booking Confirmed!</div>
+      <div class="modal-sub">Your registration has been successfully completed.</div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:20px;text-align:left">
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span style="color:var(--muted);font-size:0.82rem">Confirmation ID</span>
+          <span style="color:var(--accent);font-weight:600;font-size:0.88rem" id="conf-id">EVT-1741</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span style="color:var(--muted);font-size:0.82rem">Event</span>
+          <span style="font-size:0.88rem" id="conf-event">—</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+          <span style="color:var(--muted);font-size:0.82rem">Attendee</span>
+          <span style="font-size:0.88rem" id="conf-name">—</span>
+        </div>
+        <div style="display:flex;justify-content:space-between">
+          <span style="color:var(--muted);font-size:0.82rem">Status</span>
+          <span class="badge badge-confirmed">CONFIRMED</span>
+        </div>
+      </div>
+      <button class="btn btn-primary" style="width:100%" onclick="closeConfirm()">Done</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ ORGANIZER VIEW ═══════════════════════ -->
+<div class="page" id="page-orgview">
+  <div class="page-title">Organizer View</div>
+  <div class="page-sub">Event summary, attendee statistics, and management for each organizer</div>
+
+  <!-- Organizer Profile Card -->
+  <div class="grid-2" style="margin-bottom:24px">
+    <div class="card" style="display:flex;align-items:center;gap:20px">
+      <div class="avatar" style="width:64px;height:64px;font-size:1.5rem;background:rgba(58,123,213,0.2);color:#7aadee">GK</div>
+      <div>
+        <div style="font-family:'Playfair Display',serif;font-size:1.3rem">Dr. G. Karthikeyan</div>
+        <div style="color:var(--muted);font-size:0.85rem">Professor &amp; HOD · Computer Science</div>
+        <div style="color:var(--muted);font-size:0.85rem;margin-top:4px">karthik@college.edu</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="stat-card gold"><div class="stat-num">6</div><div class="stat-label">Events Managed</div></div>
+      <div class="stat-card green"><div class="stat-num">183</div><div class="stat-label">Total Attendees</div></div>
+    </div>
+  </div>
+
+  <!-- Organizer Switcher Buttons -->
+  <div style="margin-bottom:14px;display:flex;gap:10px">
+    <button class="btn btn-secondary" onclick="switchOrg(this,'GK','Dr. G. Karthikeyan')"   style="border-color:var(--accent);color:var(--accent)">Dr. G. Karthikeyan</button>
+    <button class="btn btn-secondary" onclick="switchOrg(this,'RS','Mr. R. Suresh')">Mr. R. Suresh</button>
+    <button class="btn btn-secondary" onclick="switchOrg(this,'MP','Ms. M. Priya')">Ms. M. Priya</button>
+    <button class="btn btn-secondary" onclick="switchOrg(this,'AV','Dr. A. Vijayalakshmi')">Dr. A. Vijayalakshmi</button>
+  </div>
+
+  <!-- Organizer Events Table -->
+  <div class="card">
+    <div class="card-title">📋 Events by <span id="org-name-display">Dr. G. Karthikeyan</span></div>
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Event</th><th>Category</th><th>Date</th>
+          <th>Registered</th><th>Remaining</th><th>Capacity Fill</th><th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="orgview-tbody">
+        <tr>
+          <td style="font-weight:600">AI &amp; Future Technologies Seminar</td>
+          <td><span class="badge badge-seminar">SEMINAR</span></td>
+          <td>20 Mar 2026</td><td>65</td><td>35</td>
+          <td><div class="progress-wrap" style="width:120px"><div class="progress-fill" style="width:65%"></div></div></td>
+          <td><span class="badge badge-open">OPEN</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Python for Data Science Workshop</td>
+          <td><span class="badge badge-workshop">WORKSHOP</span></td>
+          <td>18 Mar 2026</td><td>30</td><td>20</td>
+          <td><div class="progress-wrap" style="width:120px"><div class="progress-fill" style="width:60%"></div></div></td>
+          <td><span class="badge badge-open">OPEN</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Research Paper Conference 2026</td>
+          <td><span class="badge badge-conference">CONFERENCE</span></td>
+          <td>02 Apr 2026</td><td>22</td><td>38</td>
+          <td><div class="progress-wrap" style="width:120px"><div class="progress-fill" style="width:37%"></div></div></td>
+          <td><span class="badge badge-open">OPEN</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Annual Cultural Fest – Kalaimahal</td>
+          <td><span class="badge badge-cultural">CULTURAL</span></td>
+          <td>25 Mar 2026</td><td>200</td><td>0</td>
+          <td><div class="progress-wrap" style="width:120px"><div class="progress-fill" style="width:100%;background:var(--danger)"></div></div></td>
+          <td><span class="badge badge-full">FULL</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Web Development Workshop</td>
+          <td><span class="badge badge-workshop">WORKSHOP</span></td>
+          <td>22 Mar 2026</td><td>48</td><td>2</td>
+          <td><div class="progress-wrap" style="width:120px"><div class="progress-fill" style="width:96%;background:var(--danger)"></div></div></td>
+          <td><span class="badge badge-open">OPEN</span></td>
+        </tr>
+        <tr>
+          <td style="font-weight:600">Inter-College Cricket Tournament</td>
+          <td><span class="badge badge-sports">SPORTS</span></td>
+          <td>28 Mar 2026</td><td>40</td><td>40</td>
+          <td><div class="progress-wrap" style="width:120px"><div class="progress-fill" style="width:50%;background:var(--success)"></div></div></td>
+          <td><span class="badge badge-open">OPEN</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════ JAVASCRIPT ═══════════════════════ -->
+<script>
+
+// ─────────────────────── NAVIGATION ───────────────────────
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nav-links button').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + p).classList.add('active');
+  document.getElementById('nav-'  + p).classList.add('active');
+}
+
+// ─────────────────────── TOAST ───────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ─────────────────────── CALENDAR (March 2026) ───────────────────────
+function buildCalendar() {
+  const grid   = document.getElementById('cal-grid');
+  const events = { 20: '🎤', 22: '🔧', 25: '🎭', 28: '🏆' };
+
+  // March 1, 2026 is a Sunday → startDay = 0
+  for (let i = 0; i < 0; i++) {
+    const empty = document.createElement('div');
+    empty.style.padding = '6px';
+    grid.appendChild(empty);
+  }
+
+  for (let d = 1; d <= 31; d++) {
+    const cell = document.createElement('div');
+    cell.style.cssText =
+      'padding:6px 2px;border-radius:8px;font-size:0.82rem;cursor:pointer;text-align:center;transition:background 0.2s';
+
+    if (events[d]) {
+      cell.style.background = 'rgba(240,165,0,0.15)';
+      cell.style.border     = '1px solid rgba(240,165,0,0.3)';
+      cell.style.color      = 'var(--accent)';
+      cell.innerHTML = `<div>${d}</div><div style="font-size:0.65rem">${events[d]}</div>`;
+    } else {
+      cell.textContent = d;
+      cell.style.color = 'var(--muted)';
+      cell.onmouseover  = () => cell.style.background = 'var(--surface2)';
+      cell.onmouseleave = () => cell.style.background = '';
+    }
+
+    // Highlight today (17 March 2026)
+    if (d === 17) {
+      cell.style.background = 'rgba(58,123,213,0.25)';
+      cell.style.border     = '1px solid var(--accent2)';
+      cell.style.color      = '#7aadee';
+    }
+    grid.appendChild(cell);
+  }
+}
+buildCalendar();
+
+// ─────────────────────── ADD CATEGORY ───────────────────────
+function addCategory() {
+  const n  = document.getElementById('cat-name').value.trim();
+  const ic = document.getElementById('cat-icon').value.trim() || '📁';
+  const d  = document.getElementById('cat-desc').value.trim();
+
+  if (!n) { showToast('⚠️ Please enter a category name'); return; }
+
+  const tbody = document.getElementById('cat-tbody');
+  const tr    = document.createElement('tr');
+  tr.innerHTML = `
+    <td>${ic}</td>
+    <td><strong>${n.toUpperCase()}</strong></td>
+    <td>0</td><td>0</td>
+    <td>${d || 'No description'}</td>
+    <td>
+      <button class="btn btn-danger" style="font-size:0.78rem;padding:4px 10px"
+        onclick="this.closest('tr').remove(); showToast('Category deleted')">Delete</button>
+    </td>`;
+  tbody.appendChild(tr);
+
+  document.getElementById('cat-name').value = '';
+  document.getElementById('cat-icon').value = '';
+  document.getElementById('cat-desc').value = '';
+  showToast('✅ Category added successfully!');
+}
+
+// ─────────────────────── ADD ORGANIZER ───────────────────────
+function addOrganizer() {
+  const n     = document.getElementById('org-name').value.trim();
+  const id    = document.getElementById('org-id').value.trim()  || 'EMP-' + String(Math.floor(Math.random()*99)).padStart(3,'0');
+  const email = document.getElementById('org-email').value.trim() || '—';
+  const dept  = document.getElementById('org-dept').value  || '—';
+  const desig = document.getElementById('org-desig').value || 'Lecturer';
+
+  if (!n) { showToast('⚠️ Please enter organizer name'); return; }
+
+  const initials = n.split(' ').map(x => x[0]).join('').toUpperCase().slice(0, 2);
+  const colors   = ['rgba(58,123,213,0.2)', 'rgba(240,165,0,0.2)', 'rgba(61,186,126,0.2)', 'rgba(186,61,186,0.2)'];
+  const tcolors  = ['#7aadee', 'var(--accent)', 'var(--success)', '#d47aee'];
+  const ci       = Math.floor(Math.random() * 4);
+
+  const tbody = document.getElementById('org-tbody');
+  const tr    = document.createElement('tr');
+  tr.innerHTML = `
+    <td>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="avatar" style="background:${colors[ci]};color:${tcolors[ci]}">${initials}</div>
+        <div>
+          <div style="font-weight:600;font-size:0.88rem">${n}</div>
+          <div style="font-size:0.76rem;color:var(--muted)">${id}</div>
+        </div>
+      </div>
+    </td>
+    <td>${dept}</td><td>${desig}</td><td>${email}</td><td>0</td>
+    <td>
+      <button class="btn btn-secondary" style="font-size:0.75rem;padding:4px 10px"
+        onclick="showToast('Viewing organizer details')">View</button>
+    </td>`;
+  tbody.appendChild(tr);
+
+  ['org-name','org-id','org-email','org-phone'].forEach(id => document.getElementById(id).value = '');
+  showToast('✅ Organizer registered successfully!');
+}
+
+// ─────────────────────── CREATE EVENT ───────────────────────
+function createEvent() {
+  const t   = document.getElementById('ev-title').value.trim();
+  const cat = document.getElementById('ev-cat').value;
+  const v   = document.getElementById('ev-venue').value;
+  const d   = document.getElementById('ev-date').value;
+  const tm  = document.getElementById('ev-time').value;
+  const cap = document.getElementById('ev-cap').value;
+
+  if (!t || !cat || !v || !d || !tm || !cap) {
+    showToast('⚠️ Please fill all fields'); return;
+  }
+
+  const id       = 'EV-' + String(Math.floor(Math.random()*99)).padStart(3,'0');
+  const catBadge = cat.toLowerCase();
+  const tbody    = document.getElementById('events-tbody');
+  const tr       = document.createElement('tr');
+
+  tr.innerHTML = `
+    <td style="color:var(--accent);font-weight:600">${id}</td>
+    <td>${t}</td>
+    <td><span class="badge badge-${catBadge}">${cat}</span></td>
+    <td>${v}</td>
+    <td>${d} · ${tm}</td>
+    <td>
+      <div style="font-size:0.82rem;margin-bottom:4px">0/${cap}</div>
+      <div class="progress-wrap"><div class="progress-fill" style="width:0%"></div></div>
+    </td>
+    <td><span class="badge badge-open">OPEN</span></td>
+    <td>
+      <button class="btn btn-secondary" style="font-size:0.75rem;padding:4px 10px"
+        onclick="showPage('search')">Register</button>
+    </td>`;
+  tbody.insertBefore(tr, tbody.firstChild);
+
+  ['ev-title','ev-date','ev-time','ev-cap'].forEach(id => document.getElementById(id).value = '');
+  showToast('✅ Event created successfully!');
+  renderEventCards();
+}
+
+// ─────────────────────── EVENT DATA ───────────────────────
+const EVENTS_DATA = [
+  { id:'EV-001', title:'AI & Future Technologies Seminar',  cat:'SEMINAR',    venue:'Seminar Hall A',  date:'20 Mar 2026', time:'10:00 AM', reg:65,  cap:100, org:'Dr. G. Karthikeyan' },
+  { id:'EV-002', title:'Web Development Workshop',           cat:'WORKSHOP',   venue:'Lab 3',           date:'22 Mar 2026', time:'9:00 AM',  reg:48,  cap:50,  org:'Mr. R. Suresh'      },
+  { id:'EV-003', title:'Annual Cultural Fest – Kalaimahal',  cat:'CULTURAL',   venue:'Main Auditorium', date:'25 Mar 2026', time:'5:00 PM',  reg:200, cap:200, org:'Dr. G. Karthikeyan' },
+  { id:'EV-004', title:'Inter-College Cricket Tournament',   cat:'SPORTS',     venue:'Sports Ground',   date:'28 Mar 2026', time:'8:00 AM',  reg:40,  cap:80,  org:'Mr. R. Suresh'      },
+  { id:'EV-005', title:'Research Paper Conference 2026',     cat:'CONFERENCE', venue:'Conference Room', date:'02 Apr 2026', time:'11:00 AM', reg:22,  cap:60,  org:'Dr. G. Karthikeyan' },
+  { id:'EV-006', title:'Python for Data Science Workshop',   cat:'WORKSHOP',   venue:'Lab 3',           date:'18 Mar 2026', time:'2:00 PM',  reg:30,  cap:50,  org:'Dr. A. Vijayalakshmi'},
+  { id:'EV-007', title:'Classical Dance Competition',        cat:'CULTURAL',   venue:'Main Auditorium', date:'26 Mar 2026', time:'3:00 PM',  reg:55,  cap:150, org:'Ms. M. Priya'        },
+  { id:'EV-008', title:'Volleyball Tournament',              cat:'SPORTS',     venue:'Sports Ground',   date:'29 Mar 2026', time:'9:00 AM',  reg:24,  cap:60,  org:'Mr. R. Suresh'      },
+  { id:'EV-009', title:'National Science Day Seminar',       cat:'SEMINAR',    venue:'Seminar Hall B',  date:'23 Mar 2026', time:'10:30 AM', reg:70,  cap:80,  org:'Ms. M. Priya'        },
+];
+
+let activeFilter  = 'ALL';
+let selectedEvent = null;
+
+// ─────────────────────── RENDER EVENT CARDS ───────────────────────
+function renderEventCards(filter, query) {
+  const container = document.getElementById('event-cards');
+  if (!container) return;
+
+  let data = EVENTS_DATA;
+  if (filter && filter !== 'ALL') data = data.filter(e => e.cat === filter);
+  if (query) {
+    const q = query.toLowerCase();
+    data = data.filter(e =>
+      e.title.toLowerCase().includes(q) ||
+      e.cat.toLowerCase().includes(q)   ||
+      e.org.toLowerCase().includes(q)   ||
+      e.date.toLowerCase().includes(q)
+    );
+  }
+
+  const catColors = {
+    SEMINAR:'badge-seminar', WORKSHOP:'badge-workshop', CULTURAL:'badge-cultural',
+    SPORTS:'badge-sports',   CONFERENCE:'badge-conference'
+  };
+  const catIcons = {
+    SEMINAR:'🎤', WORKSHOP:'🔧', CULTURAL:'🎭', SPORTS:'🏆', CONFERENCE:'📋'
+  };
+
+  container.innerHTML = data.map(e => {
+    const pct  = Math.round(e.reg / e.cap * 100);
+    const full = e.reg >= e.cap;
+    return `
+      <div class="event-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <span class="badge ${catColors[e.cat]}">${catIcons[e.cat]} ${e.cat}</span>
+          <span class="badge ${full ? 'badge-full' : 'badge-open'}">${full ? 'FULL' : 'OPEN'}</span>
+        </div>
+        <div class="event-card-title">${e.title}</div>
+        <div class="event-meta">
+          <span>📅 <b>${e.date}</b> at ${e.time}</span>
+          <span>📍 <b>${e.venue}</b></span>
+          <span>👤 <b>${e.org}</b></span>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:5px;font-size:0.8rem">
+            <span style="color:var(--muted)">Seats Filled</span>
+            <span>${e.reg}/${e.cap}</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-fill" style="width:${pct}%;${pct > 85 ? 'background:var(--danger)' : ''}"></div>
+          </div>
+        </div>
+        ${full
+          ? `<button class="btn btn-danger" disabled style="width:100%;opacity:0.5">Fully Booked</button>`
+          : `<button class="btn btn-primary" style="width:100%" onclick="openBooking('${e.id}','${e.title.replace(/'/g,"\\'")}')">Register Now</button>`
+        }
+      </div>`;
+  }).join('');
+}
+
+// ─────────────────────── FILTER EVENTS ───────────────────────
+function setFilter(f) {
+  activeFilter = f;
+  document.querySelectorAll('#filter-btns button').forEach(b => {
+    b.className = b.onclick.toString().includes(`'${f}'`)
+      ? 'btn btn-primary'
+      : 'btn btn-secondary';
+    b.style.fontSize = '0.82rem';
+  });
+  renderEventCards(f, document.getElementById('search-input')?.value);
+}
+
+function filterEvents() {
+  renderEventCards(activeFilter, document.getElementById('search-input').value);
+}
+
+// ─────────────────────── BOOKING MODAL ───────────────────────
+function openBooking(id, title) {
+  selectedEvent = { id, title };
+  document.getElementById('modal-event-name').textContent = title;
+  document.getElementById('booking-modal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('booking-modal').classList.remove('open');
+}
+
+function confirmBooking() {
+  const name  = document.getElementById('book-name').value.trim();
+  const email = document.getElementById('book-email').value.trim();
+
+  if (!name || !email) { showToast('⚠️ Please fill name and email'); return; }
+
+  closeModal();
+  document.getElementById('conf-id').textContent    = 'EVT-' + Date.now().toString().slice(-4);
+  document.getElementById('conf-event').textContent = selectedEvent?.title || '';
+  document.getElementById('conf-name').textContent  = name;
+  document.getElementById('confirm-modal').classList.add('open');
+
+  ['book-name','book-email','book-phone'].forEach(id => document.getElementById(id).value = '');
+}
+
+function closeConfirm() {
+  document.getElementById('confirm-modal').classList.remove('open');
+  showToast('🎉 Booking confirmed!');
+}
+
+// ─────────────────────── ORGANIZER SWITCH ───────────────────────
+function switchOrg(btn, initials, name) {
+  document.querySelectorAll('#page-orgview .nav-links button, #page-orgview button.btn-secondary')
+    .forEach(b => { b.style.borderColor = ''; b.style.color = ''; });
+  btn.style.borderColor = 'var(--accent)';
+  btn.style.color       = 'var(--accent)';
+  document.getElementById('org-name-display').textContent = name;
+}
+
+// ─────────────────────── INITIALISE ───────────────────────
+renderEventCards('ALL');
+
+</script>
+</body>
+</html>
